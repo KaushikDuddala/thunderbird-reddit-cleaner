@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Reddit Email Link Cleaner",
+  "version": "1.1.0",
+  "description": "Rewrites Reddit email click-tracking links to their real destination, so clicking a link goes straight to reddit.com instead of click.redditmail.com.",
+  "author": "Local build",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "reddit-link-cleaner@local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ]
+  },
+  "permissions": [
+    "messagesRead",
+    "scripting",
+    "storage"
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": false
+  }
+}

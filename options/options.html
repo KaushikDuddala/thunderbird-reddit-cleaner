@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reddit Email Link Cleaner settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <h1>Reddit Email Link Cleaner</h1>
+
+    <p class="intro">
+      Reddit emails hide every link behind
+      <code>click.redditmail.com</code>. The add-on rewrites those links to the
+      real destination before you click them.
+    </p>
+
+    <form>
+      <label class="option">
+        <input type="checkbox" id="strip-all-query" />
+        <span class="option-text">
+          <span class="option-title">Remove the whole query string</span>
+          <span class="option-hint">
+            Drops everything after <code>?</code>, not just the known tracking
+            parameters. Unsubscribe and sign-in parameters
+            (<code>token</code>, <code>unsubscribe</code>,
+            <code>email</code>, <code>sig</code>) are kept so those links still
+            work. Applies to Reddit links only.
+          </span>
+        </span>
+      </label>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <script src="options.js"></script>
+  </body>
+</html>
