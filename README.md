@@ -1,4 +1,4 @@
-# Reddit Email Link Cleaner (Thunderbird)
+# Reddit Email Link Cleaner for Thunderbird
 
 Reddit notification emails wrap links in a click tracker. This add-on replaces
 that URL with the real destination before you click.

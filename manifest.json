@@ -1,13 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Reddit Email Link Cleaner",
+  "name": "Reddit Email Link Cleaner for Thunderbird",
   "version": "1.1.0",
   "description": "Rewrites Reddit email click-tracking links to their real destination, so clicking a link goes straight to reddit.com instead of click.redditmail.com.",
   "author": "Kaushik Duddala",
+  "homepage_url": "https://github.com/KaushikDuddala/thunderbird-reddit-cleaner",
   "browser_specific_settings": {
     "gecko": {
-      "id": "reddit-link-cleaner@local",
-      "strict_min_version": "128.0"
+      "id": "kaushikduddala.reddit-link-cleaner@addons.thunderbird.net",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "icons": {
