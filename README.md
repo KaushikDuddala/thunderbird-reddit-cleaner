@@ -1,7 +1,7 @@
 # Reddit Email Link Cleaner (Thunderbird)
 
-A small Thunderbird add-on that rewrites the click-tracking links in Reddit
-notification emails so they point at the real destination.
+Reddit notification emails wrap links in a click tracker. This add-on replaces
+that URL with the real destination before you click.
 
 Before:
 
@@ -15,88 +15,81 @@ After:
 https://www.reddit.com/r/foo/
 ```
 
-Clicking a link now opens the destination directly instead of bouncing through
-`click.redditmail.com`, which is the part that records the click.
+The click goes straight to Reddit. `click.redditmail.com` never sees it.
 
-## Why a new add-on
+## Why I built it
 
-I checked the Thunderbird add-on store first. Nothing currently does this:
+I checked the Thunderbird add-on store first. PixelGuard detects tracking
+pixels and links but doesn't rewrite them. Fully Clickable Links turns bare
+text into links, not redirects into destinations. Browser tools like uBlock
+filters, Redirector, and Léon clean links after the click, in the browser, not
+in Thunderbird.
 
-- **PixelGuard** only *detects* tracking pixels/links; it does not rewrite them.
-- **Fully Clickable Links** only turns bare URLs into links; it does not unwrap
-  redirects.
-- Browser-side tools (uBlock filters, Redirector, Léon) clean links *after* they
-  are clicked in a browser, not inside Thunderbird.
-
-So this is a purpose-built MailExtension. It follows Thunderbird's official
+So I wrote a MailExtension. It follows Thunderbird's official
 `scripting.messageDisplay` sample.
 
-## What it handles
+## What it does
 
-- `click.redditmail.com/...` (and other `*.redditmail.com` hosts): decodes the
+- `click.redditmail.com/...` and other `*.redditmail.com` hosts: decodes the
   percent-encoded destination.
-- `out.reddit.com/...?url=...`: unwraps the `url` parameter.
-- **Reddit destinations** (`reddit.com`, `redd.it`): the query string is
-  cleaned. By default only tracking parameters (`utm_*`, `$deep_link`,
-  `correlation_id`, `ref*`, `fbclid`, `gclid`, `mkt_tok`, ...) are dropped;
-  enable *Remove the whole query string* in the add-on's preferences to drop
-  everything after the `?`.
-- **Non-Reddit destinations**: the tracker is unwrapped, but the destination's
-  own query string is left exactly as the site wrote it.
-- Auth-style parameters (`token`, `unsubscribe`, `email`, `sig`, `signature`)
-  are always preserved, so unsubscribe links keep working.
-- Links that are not Reddit links or Reddit click trackers are not modified, so
-  the add-on does nothing to unrelated mail.
+- `out.reddit.com/...?url=...`: reads the `url` parameter.
+- Reddit destinations (`reddit.com`, `redd.it`): filters the query. By default
+  it drops known tracking keys (`utm_*`, `$deep_link`, `correlation_id`, `ref*`,
+  `fbclid`, `gclid`, `mkt_tok`, ...). Turn on *Remove the whole query string* in
+  the preferences to drop everything after `?`.
+- Other destinations: unwraps the tracker, leaves the destination's query alone.
+- `token`, `unsubscribe`, `email`, `sig`, and `signature` survive either way, so
+  unsubscribe links still work.
+- Everything else is untouched.
 
 ## Install
 
-The add-on is not on addons.thunderbird.net, so install it from a local build:
+The add-on isn't on addons.thunderbird.net. Clone the repo and run `./build.sh`
+(needs only `zip`), or download the XPI from a GitHub release. Tagged versions
+are built and attached by GitHub Actions.
 
-1. Clone this repository and run `./build.sh` (needs only `zip`), or grab the
-   `.xpi` from a GitHub release. Tagged versions are built and attached to
-   releases automatically by GitHub Actions.
-2. In Thunderbird: **Tools → Add-ons and Themes**.
-3. Click the gear icon → **Install Add-on From File…**.
-4. Pick `dist/reddit-link-cleaner-<version>.xpi`.
-5. Restart Thunderbird once if links in an already-open message do not update.
+Then, in Thunderbird:
 
-The XPI is unsigned. Thunderbird release builds normally require signed
-add-ons, so one of these applies:
+1. Open **Tools → Add-ons and Themes**.
+2. Click the gear → **Install Add-on From File…**.
+3. Pick `dist/reddit-link-cleaner-<version>.xpi`.
+4. Restart Thunderbird once if a message that's already open still shows old
+   links.
 
-- Set `xpinstall.signatures.required` to `false` in
-  **Settings → General → Config Editor** (works on Thunderbird ESR and release
-  builds in many configurations, but it is not guaranteed).
-- Use **Developer Edition** or **Nightly**, which allow unsigned sideloads.
+The XPI is unsigned. Release builds normally reject unsigned add-ons, so you
+need one of these:
+
+- Set `xpinstall.signatures.required` to `false` under **Settings → General →
+  Config Editor**. Some builds honor it; some don't.
+- Run Thunderbird Developer Edition or Nightly, which allow unsigned sideloads.
 - Use **Tools → Developer Tools → Debug Add-ons → Load Temporary Add-on** and
-  select `manifest.json`. Temporary add-ons disappear when Thunderbird exits.
+  pick `manifest.json`. Temporary add-ons vanish when Thunderbird exits.
 
-## Verify it is working
+## Check that it works
 
-Open any Reddit notification email and hover a link:
+Open a Reddit notification email and hover a link. The status bar should show
+`https://www.reddit.com/...` rather than `https://click.redditmail.com/...`.
+Click it; you should land on Reddit directly. Cleaned links also get a `title`
+tooltip with the real URL.
 
-- The status bar should show `https://www.reddit.com/...`, not
-  `https://click.redditmail.com/...`.
-- Clicking the link should land on Reddit directly.
-- Cleaned links also get a `title` tooltip with the real destination.
-
-There is a ready-made email at
+No Reddit email handy? Open
 [test/fixtures/reddit-notification.eml](test/fixtures/reddit-notification.eml)
-for manual checks; open it with **File → Open → Message…**.
+with **File → Open → Message…**.
 
 ## How it works
 
-- `src/background.js` registers `src/clean.js` for every displayed message via
-  `browser.scripting.messageDisplay.registerScripts()` (Thunderbird 128+).
-- `src/clean.js` runs inside the message document, finds `a[href]`, decodes any
-  Reddit tracking wrapper, filters the query string, and writes the clean URL
-  back to `href`. A `MutationObserver` re-runs if the message body changes.
-- `options/` holds the preferences page. The setting lives in
-  `browser.storage.local`; a displayed message re-cleans when it changes.
+`src/background.js` registers `src/clean.js` for every displayed message with
+`browser.scripting.messageDisplay.registerScripts()` (Thunderbird 128+). The
+script runs inside the message document, finds `a[href]`, unwraps Reddit
+trackers, filters the query, and writes the result back to `href`. A
+`MutationObserver` catches changes to the message body.
 
-Query handling works on plain strings on purpose. Iterating
-`url.searchParams` inside a Thunderbird content script returns an empty
-iterator, which silently disabled parameter stripping in 1.0.0 — there is a
-regression test for it.
+The one preference lives in `browser.storage.local`. Changing it re-cleans the
+open message.
+
+Query filtering uses plain strings. In a Thunderbird content script,
+`url.searchParams` hands back an empty iterator, which silently disabled
+stripping in 1.0.0. There's a regression test for that.
 
 ## Repository layout
 
@@ -112,22 +105,21 @@ CONTRIBUTING.md     dev setup, reload loop, release steps
 .github/            CI workflow
 ```
 
-## Limitations
+## Limits
 
-- **Opaque redirectors.** If a tracking link does not contain the destination
-  (for example a bare `https://click.redditmail.com/abc123` that only resolves
-  server-side), it cannot be unwrapped without a network request. Reddit's
-  current links embed the destination, so this is not an issue today.
-- **Truncated plain-text links.** If Thunderbird truncates a very long URL in
-  plain-text view, the full destination may be unavailable. HTML view is fine.
-- **Tracking pixels are not removed.** This add-on is about links only.
-  Thunderbird already blocks remote images by default, which stops most pixels.
+- Opaque redirectors. A bare `https://click.redditmail.com/abc123` only
+  resolves server-side, so there's no destination in the URL to decode.
+  Reddit's current links embed it.
+- Truncated plain-text links. If Thunderbird cuts off a long URL in plain-text
+  view, the destination may be incomplete. HTML view is fine.
+- Tracking pixels stay. Thunderbird blocks remote images by default, which
+  catches most of them.
 
 ## Development
 
-Requirements: Node.js 20+ (`.nvmrc` pins 22), `zip`, a POSIX shell, and
-Thunderbird 128+ to try changes. Python 3 is only needed to regenerate icons.
-There are no npm dependencies and no `npm install` step.
+You need Node.js 20+ (`.nvmrc` pins 22), `zip`, a POSIX shell, and Thunderbird
+128+ for manual checks. Python 3 is only for regenerating icons. Nothing to
+install: no npm dependencies, no `npm install`.
 
 ```sh
 npm test                             # 32 unit tests (node:test, offline)
@@ -138,10 +130,9 @@ npm run check                        # test + build + lint
 python3 tools/make-icons.py          # regenerate icons
 ```
 
-The URL helpers are exported from `src/clean.js` when loaded under Node, so the
-tests exercise the real code, not a copy. For the temporary-add-on reload loop,
-fixture walkthrough, and release steps, see [CONTRIBUTING.md](CONTRIBUTING.md).
+`src/clean.js` exports its URL helpers under Node, so the tests run the shipped
+code. For the reload loop and release steps, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). There are no runtime dependencies.
+MIT. See [LICENSE](LICENSE).

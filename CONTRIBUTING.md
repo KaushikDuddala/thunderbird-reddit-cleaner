@@ -9,8 +9,7 @@
 | `zip` and a POSIX shell | building the XPI |
 | Python 3 (standard library only) | only if you regenerate the icons |
 
-There are no npm dependencies and no `npm install` step. `addons-linter` is
-fetched on demand by `npx` for linting.
+No npm dependencies. `addons-linter` is pulled by `npx` when you lint.
 
 ## Set up
 
@@ -21,9 +20,9 @@ npm test          # 32 tests, all offline
 ./build.sh        # writes dist/reddit-link-cleaner-<version>.xpi
 ```
 
-## Try a change in Thunderbird
+## Try your change in Thunderbird
 
-The fastest loop is a temporary add-on, which does not require signing:
+Use a temporary add-on. No signing needed.
 
 1. Open **Tools → Developer Tools → Debug Add-ons** (`about:debugging`).
 2. Choose **This Thunderbird** → **Load Temporary Add-on…** → select
@@ -34,13 +33,13 @@ The fastest loop is a temporary add-on, which does not require signing:
 5. After editing a file, click **Reload** in `about:debugging` and re-open the
    message.
 
-If Thunderbird refuses the temporary load because an add-on with the same ID
-is already installed, use a separate development profile
-(`thunderbird -no-remote -P`) or uninstall/sideload the built XPI into the dev
-profile instead. Temporary add-ons are removed when Thunderbird exits.
+If an installed copy already claims the extension ID, Thunderbird may refuse
+the temporary load. Use a separate dev profile (`thunderbird -no-remote -P`),
+or uninstall the add-on and sideload your build into that profile. Temporary
+add-ons go away when Thunderbird exits.
 
-Message display scripts and Manifest V3 backgrounds only run in a normal
-window. Running Thunderbird with `--headless` will not exercise the add-on.
+Headless Thunderbird won't exercise this add-on: message display scripts and
+Manifest V3 backgrounds only run with a normal window.
 
 ## Checks
 
@@ -52,20 +51,20 @@ npm run lint         # addons-linter on the built XPI (needs network once)
 npm run check        # all three, in order
 ```
 
-`addons-linter` reports three warnings for `messagesRead`,
-`scripting.messageDisplay`, and `data_collection_permissions`. They are
-Firefox-only false positives for a Thunderbird extension; errors must stay at
-zero. CI runs `npm run check` on pushes and pull requests.
+`addons-linter` always reports three warnings: `messagesRead`,
+`scripting.messageDisplay`, and `data_collection_permissions`. They're
+Firefox-only false positives for a Thunderbird extension. Errors must stay at
+zero. CI runs `npm run check` on pushes to `main` and on pull requests.
 
 ## Manual test fixture
 
 [test/fixtures/reddit-notification.eml](test/fixtures/reddit-notification.eml)
 has one of each case: a Reddit click tracker, a tracker pointing to another
 site, an unsubscribe link, a plain Reddit link with tracking parameters, and an
-unrelated external link. `test/fixture.test.cjs` asserts what the sanitizer
-must produce for it, so the fixture cannot silently drift.
+unrelated external link. `test/fixture.test.cjs` asserts the expected output, so
+the fixture can't drift.
 
-With the default setting, the expected hover URLs are:
+Default results, in anchor order:
 
 ```
 https://www.reddit.com/r/example/comments/abc123/post_name/?context=3
@@ -75,44 +74,39 @@ https://www.reddit.com/r/example/
 https://example.org/?utm_source=x   (external link, untouched)
 ```
 
-With *Remove the whole query string* enabled, the first link becomes
-`https://www.reddit.com/r/example/comments/abc123/post_name/`, the
-unsubscribe link keeps its two parameters, and the external links stay
-untouched.
+With *Remove the whole query string* on, the first URL loses `?context=3`. The
+unsubscribe URL keeps both parameters, and the external URLs don't change.
 
 ## Code map
 
-- `src/clean.js` — all URL logic and the message-display bootstrap. It exports
-  its helpers under Node so tests exercise the shipped code. **Do not use
-  `URLSearchParams` here:** its iterator comes back empty inside Thunderbird's
-  content-script sandbox, which is why query handling is plain string work.
-- `src/background.js` — registers the message display script once per profile
-  and re-checks on each background start.
+- `src/clean.js` — URL logic and the message-display bootstrap. It exports
+  helpers under Node. Don't reach for `URLSearchParams`: its iterator is empty
+  inside Thunderbird's content-script sandbox, so query filtering is string
+  work.
+- `src/background.js` — registers the message display script once per profile,
+  re-checking on each background start.
 - `options/` — the single `stripAllQuery` setting, stored in
-  `browser.storage.local`; changes re-clean the open message.
+  `browser.storage.local`. Changes re-clean the open message.
 - `test/` — `node:test` unit and fixture tests.
 
-Keep new URL cases as tests in `test/sanitize.test.cjs`, and add an anchor to
-the fixture if the behavior should be checked in Thunderbird too. Only Reddit
-destinations get their query filtered; trackers pointing elsewhere are
-unwrapped and left alone.
+Add new URL cases to `test/sanitize.test.cjs`. Add an anchor to the fixture too
+if you want to check it in Thunderbird. Query filtering applies only to Reddit
+destinations; a tracker pointing elsewhere gets unwrapped and nothing more.
 
 ## Release
 
-1. Bump `version` in both `manifest.json` and `package.json`.
-2. Run `npm run check` locally.
+1. Bump `version` in `manifest.json` and `package.json`.
+2. Run `npm run check`.
 3. Commit, then `git tag v<version>` and `git push --tags`.
-4. `.github/workflows/release.yml` takes over: it verifies the tag matches the
-   manifest version, re-runs the checks, builds the XPI, and creates a GitHub
-   release with `dist/reddit-link-cleaner-<version>.xpi` attached. Release
-   notes are generated from the commits since the previous tag. Do not upload
-   the XPI by hand, and do not commit `dist/` — it is gitignored.
 
-The release job uses the repository's `GITHUB_TOKEN` with `contents: write`; no
-extra secrets are needed. The XPI is unsigned, so a temporarily loaded add-on
-remains the easiest way for contributors to test without changing signature
-settings.
+`.github/workflows/release.yml` does the rest: it checks the tag against the
+manifest version, re-runs the checks, builds the XPI, and publishes a GitHub
+release with `dist/reddit-link-cleaner-<version>.xpi` attached. Notes come from
+commits since the last tag. Don't upload by hand, and don't commit `dist/`.
+
+The job uses the repo's `GITHUB_TOKEN` with `contents: write`; no other secrets.
+The XPI is unsigned, so a temporary add-on is still the easiest local test.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. [LICENSE](LICENSE).
