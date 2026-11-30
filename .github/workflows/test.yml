@@ -15,10 +15,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Unit tests
-        run: npm test
-      - name: Build XPI
-        run: ./build.sh
-      - name: Validate XPI
-        run: npx --yes addons-linter dist/reddit-link-cleaner-*.xpi
+          node-version-file: .nvmrc
+      - name: Test, build, validate
+        run: npm run check

@@ -3,12 +3,15 @@
   "version": "1.1.0",
   "private": true,
   "description": "Thunderbird add-on that rewrites Reddit email click-tracking links to their real destination.",
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "build": "./build.sh",
     "test": "node --test",
-    "lint": "npx --yes addons-linter dist/reddit-link-cleaner-*.xpi"
+    "test:watch": "node --test --watch",
+    "lint": "npx --yes addons-linter dist/reddit-link-cleaner-*.xpi",
+    "check": "npm test && npm run build && npm run lint"
   }
 }

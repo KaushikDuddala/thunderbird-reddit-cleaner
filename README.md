@@ -52,8 +52,8 @@ So this is a purpose-built MailExtension. It follows Thunderbird's official
 
 The add-on is not on addons.thunderbird.net, so install it from a local build:
 
-1. Clone this repository and run `./build.sh` (needs `zip` and `python3`), or
-   grab the `.xpi` from a GitHub release.
+1. Clone this repository and run `./build.sh` (needs only `zip`), or grab the
+   `.xpi` from a GitHub release.
 2. In Thunderbird: **Tools → Add-ons and Themes**.
 3. Click the gear icon → **Install Add-on From File…**.
 4. Pick `dist/reddit-link-cleaner-<version>.xpi`.
@@ -78,6 +78,10 @@ Open any Reddit notification email and hover a link:
 - Clicking the link should land on Reddit directly.
 - Cleaned links also get a `title` tooltip with the real destination.
 
+There is a ready-made email at
+[test/fixtures/reddit-notification.eml](test/fixtures/reddit-notification.eml)
+for manual checks; open it with **File → Open → Message…**.
+
 ## How it works
 
 - `src/background.js` registers `src/clean.js` for every displayed message via
@@ -100,9 +104,11 @@ manifest.json       extension manifest (Manifest V3, Thunderbird 128+)
 src/background.js   registers the message display script
 src/clean.js        URL unwrapping and query filtering (also loaded by the tests)
 options/            preferences page for the "remove whole query" option
-test/               unit tests, run with the built-in Node test runner
+test/               unit tests + a manually loadable .eml fixture
 tools/              icon generator
 build.sh            packs the XPI into dist/
+CONTRIBUTING.md     dev setup, reload loop, release steps
+.github/            CI workflow
 ```
 
 ## Limitations
@@ -118,12 +124,23 @@ build.sh            packs the XPI into dist/
 
 ## Development
 
+Requirements: Node.js 20+ (`.nvmrc` pins 22), `zip`, a POSIX shell, and
+Thunderbird 128+ to try changes. Python 3 is only needed to regenerate icons.
+There are no npm dependencies and no `npm install` step.
+
 ```sh
-npm test                             # unit tests (node:test, no dependencies)
+npm test                             # 32 unit tests (node:test, offline)
+npm run test:watch                   # re-run on file changes
 npm run build                        # writes dist/reddit-link-cleaner-<version>.xpi
 npm run lint                         # addons-linter via npx (needs network once)
+npm run check                        # test + build + lint
 python3 tools/make-icons.py          # regenerate icons
 ```
 
 The URL helpers are exported from `src/clean.js` when loaded under Node, so the
-tests exercise the real code, not a copy. There are no runtime dependencies.
+tests exercise the real code, not a copy. For the temporary-add-on reload loop,
+fixture walkthrough, and release steps, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE). There are no runtime dependencies.

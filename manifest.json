@@ -3,7 +3,7 @@
   "name": "Reddit Email Link Cleaner",
   "version": "1.1.0",
   "description": "Rewrites Reddit email click-tracking links to their real destination, so clicking a link goes straight to reddit.com instead of click.redditmail.com.",
-  "author": "Local build",
+  "author": "Kaushik Duddala",
   "browser_specific_settings": {
     "gecko": {
       "id": "reddit-link-cleaner@local",

@@ -1,0 +1,32 @@
+From: Reddit <noreply@redditmail.com>
+To: you@example.com
+Subject: Fixture: trending posts in r/example
+Date: Tue, 30 Jun 2026 12:00:00 +0000
+Message-ID: <reddit-cleaner-fixture-1@example.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset="UTF-8"
+
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Reddit fixture</title></head>
+  <body>
+    <h1>Trending in r/example</h1>
+    <ul>
+      <li>
+        <a href="https://click.redditmail.com/CL0/https:%2F%2Fwww.reddit.com%2Fr%2Fexample%2Fcomments%2Fabc123%2Fpost_name%2F%3Fcontext%3D3%26utm_source%3Demail/3/01000188abcdef-1234-4c2f-9a01-000000000000/sig_fixture">A post with a tracking wrapper</a>
+      </li>
+      <li>
+        <a href="https://click.redditmail.com/CL0/https:%2F%2Fexample.com%2Farticle%3Fid%3D123%26utm_source%3Dreddit/3/abc/sig">A tracker pointing somewhere else</a>
+      </li>
+      <li>
+        <a href="https://click.redditmail.com/CL0/https:%2F%2Fwww.reddit.com%2Fsettings%2Fnotifications%3Funsubscribe%3Dtrue%26token%3Dabc123/3/abc/sig">Unsubscribe</a>
+      </li>
+      <li>
+        <a href="https://www.reddit.com/r/example/?utm_source=share&amp;utm_medium=email">A plain Reddit link with tracking parameters</a>
+      </li>
+      <li>
+        <a href="https://example.org/?utm_source=x">An unrelated external link</a>
+      </li>
+    </ul>
+  </body>
+</html>
