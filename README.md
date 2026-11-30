@@ -53,7 +53,8 @@ So this is a purpose-built MailExtension. It follows Thunderbird's official
 The add-on is not on addons.thunderbird.net, so install it from a local build:
 
 1. Clone this repository and run `./build.sh` (needs only `zip`), or grab the
-   `.xpi` from a GitHub release.
+   `.xpi` from a GitHub release. Tagged versions are built and attached to
+   releases automatically by GitHub Actions.
 2. In Thunderbird: **Tools → Add-ons and Themes**.
 3. Click the gear icon → **Install Add-on From File…**.
 4. Pick `dist/reddit-link-cleaner-<version>.xpi`.

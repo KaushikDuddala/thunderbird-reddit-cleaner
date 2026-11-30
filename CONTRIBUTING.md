@@ -100,11 +100,18 @@ unwrapped and left alone.
 ## Release
 
 1. Bump `version` in both `manifest.json` and `package.json`.
-2. Run `npm run check`.
+2. Run `npm run check` locally.
 3. Commit, then `git tag v<version>` and `git push --tags`.
-4. Attach `dist/reddit-link-cleaner-<version>.xpi` to the matching GitHub
-   release. The XPI is unsigned; a temporarily loaded add-on is the easiest
-   way for contributors to test without changing signature settings.
+4. `.github/workflows/release.yml` takes over: it verifies the tag matches the
+   manifest version, re-runs the checks, builds the XPI, and creates a GitHub
+   release with `dist/reddit-link-cleaner-<version>.xpi` attached. Release
+   notes are generated from the commits since the previous tag. Do not upload
+   the XPI by hand, and do not commit `dist/` — it is gitignored.
+
+The release job uses the repository's `GITHUB_TOKEN` with `contents: write`; no
+extra secrets are needed. The XPI is unsigned, so a temporarily loaded add-on
+remains the easiest way for contributors to test without changing signature
+settings.
 
 ## License
 
